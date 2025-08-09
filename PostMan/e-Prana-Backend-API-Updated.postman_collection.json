@@ -1,0 +1,1339 @@
+{
+	"info": {
+		"_postman_id": "4112c2de-29d0-4ccd-843f-1d415235789c-updated",
+		"name": "e-Prana Backend API (Updated with SuperAdmin)",
+		"description": "Complete API testing suite for e-Prana backend with JWT authentication and SuperAdmin management",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+		"_exporter_id": "37277531",
+		"_collection_link": "https://hackathon-team-6802.postman.co/workspace/e-Prana~99012251-7d28-495f-929e-4754b8ba58ee/collection/37277531-4112c2de-29d0-4ccd-843f-1d415235789c?action=share&source=collection_link&creator=37277531"
+	},
+	"item": [
+		{
+			"name": "🔐 Authentication",
+			"item": [
+				{
+					"name": "Login - Developer",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"// Test response",
+									"pm.test('Login successful', function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"// Extract and store token",
+									"if (pm.response.code === 200) {",
+									"    const response = pm.response.json();",
+									"    pm.environment.set('developer_token', response.token);",
+									"    pm.environment.set('current_user_id', response.user.id);",
+									"    ",
+									"    pm.test('Token received', function () {",
+									"        pm.expect(response.token).to.be.a('string');",
+									"        pm.expect(response.token.length).to.be.greaterThan(0);",
+									"    });",
+									"    ",
+									"    pm.test('User is Developer', function () {",
+									"        pm.expect(response.user.role).to.eql('DEVELOPER');",
+									"    });",
+									"    ",
+									"    console.log('✅ Developer token stored successfully');",
+									"} else {",
+									"    console.log('❌ Login failed');",
+									"}"
+								],
+								"type": "text/javascript",
+								"packages": {}
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"username\": \"Deepak\",\n  \"password\": \"dev123456\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/auth/login",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"auth",
+								"login"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Login - Super Admin",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Login successful', function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"if (pm.response.code === 200) {",
+									"    const response = pm.response.json();",
+									"    pm.environment.set('super_admin_token', response.token);",
+									"    pm.environment.set('current_user_id', response.user.id);",
+									"    ",
+									"    pm.test('User is Super Admin', function () {",
+									"        pm.expect(response.user.role).to.include('SUPER_ADMIN');",
+									"    });",
+									"    ",
+									"    console.log('✅ Super Admin token stored');",
+									"}"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"username\": \"praneeth_sa\",\n  \"password\": \"comp123456\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/auth/login",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"auth",
+								"login"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Register - Developer (Developer Only)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Developer registration successful', function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"if (pm.response.code === 200) {",
+									"    const response = pm.response.json();",
+									"    pm.test('Account created', function () {",
+									"        pm.expect(response.account).to.be.an('object');",
+									"        pm.expect(response.account.role).to.eql('DEVELOPER');",
+									"    });",
+									"    console.log('✅ New developer account created');",
+									"}"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Authorization",
+								"value": "Bearer {{developer_token}}"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"username\": \"newdev{{timestamp}}\",\n  \"password\": \"newdev123\",\n  \"email\": \"newdev{{timestamp}}@eprana.com\",\n  \"phone\": \"{{$randomPhoneNumber}}\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/auth/register-developer",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"auth",
+								"register-developer"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Register - Regular User",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Registration successful', function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"if (pm.response.code === 200) {",
+									"    const response = pm.response.json();",
+									"    pm.environment.set('test_account_id', response.account.id);",
+									"    console.log('✅ Test account created with ID: ' + response.account.id);",
+									"}"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"username\": \"testuser{{timestamp}}\",\n  \"password\": \"test123\",\n  \"email\": \"test{{timestamp}}@example.com\",\n  \"phone\": \"{{$randomPhoneNumber}}\",\n  \"role\": \"COMPOUNDER\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/auth/register",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"auth",
+								"register"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Get Current User",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Current user retrieved', function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"pm.test('User data is valid', function () {",
+									"    const user = pm.response.json();",
+									"    pm.expect(user).to.have.property('id');",
+									"    pm.expect(user).to.have.property('username');",
+									"    pm.expect(user).to.have.property('role');",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{developer_token}}"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/api/auth/me",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"auth",
+								"me"
+							]
+						}
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "🏥 SuperAdmin Management",
+			"item": [
+				{
+					"name": "📊 Analytics & Dashboard",
+					"item": [
+						{
+							"name": "Get SuperAdmin Analytics",
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"exec": [
+											"pm.test('Analytics retrieved successfully', function () {",
+											"    pm.response.to.have.status(200);",
+											"});",
+											"",
+											"pm.test('Analytics has required fields', function () {",
+											"    const analytics = pm.response.json();",
+											"    pm.expect(analytics).to.have.property('totalCompounders');",
+											"    pm.expect(analytics).to.have.property('totalPatients');",
+											"    pm.expect(analytics).to.have.property('monthlyStats');",
+											"});",
+											"",
+											"console.log('✅ Analytics loaded: ' + pm.response.json().totalCompounders + ' compounders, ' + pm.response.json().totalPatients + ' patients');"
+										],
+										"type": "text/javascript"
+									}
+								}
+							],
+							"request": {
+								"method": "GET",
+								"header": [
+									{
+										"key": "Authorization",
+										"value": "Bearer {{super_admin_token}}"
+									}
+								],
+								"url": {
+									"raw": "{{base_url}}/api/super-admin/analytics?hospitalId={{test_hospital_id}}",
+									"host": [
+										"{{base_url}}"
+									],
+									"path": [
+										"api",
+										"super-admin",
+										"analytics"
+									],
+									"query": [
+										{
+											"key": "hospitalId",
+											"value": "{{test_hospital_id}}"
+										}
+									]
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "Get Dashboard Summary",
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"exec": [
+											"pm.test('Dashboard summary retrieved', function () {",
+											"    pm.response.to.have.status(200);",
+											"});",
+											"",
+											"pm.test('Summary has required data', function () {",
+											"    const summary = pm.response.json();",
+											"    pm.expect(summary).to.have.property('totalCompounders');",
+											"    pm.expect(summary).to.have.property('totalPatients');",
+											"    pm.expect(summary).to.have.property('recentActivities');",
+											"});"
+										],
+										"type": "text/javascript"
+									}
+								}
+							],
+							"request": {
+								"method": "GET",
+								"header": [
+									{
+										"key": "Authorization",
+										"value": "Bearer {{super_admin_token}}"
+									}
+								],
+								"url": {
+									"raw": "{{base_url}}/api/super-admin/dashboard-summary?hospitalId={{test_hospital_id}}",
+									"host": [
+										"{{base_url}}"
+									],
+									"path": [
+										"api",
+										"super-admin",
+										"dashboard-summary"
+									],
+									"query": [
+										{
+											"key": "hospitalId",
+											"value": "{{test_hospital_id}}"
+										}
+									]
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "Get Counts",
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"exec": [
+											"pm.test('Counts retrieved successfully', function () {",
+											"    pm.response.to.have.status(200);",
+											"});",
+											"",
+											"pm.test('Counts are numeric', function () {",
+											"    const counts = pm.response.json();",
+											"    pm.expect(counts.compounders).to.be.a('number');",
+											"    pm.expect(counts.patients).to.be.a('number');",
+											"});"
+										],
+										"type": "text/javascript"
+									}
+								}
+							],
+							"request": {
+								"method": "GET",
+								"header": [
+									{
+										"key": "Authorization",
+										"value": "Bearer {{super_admin_token}}"
+									}
+								],
+								"url": {
+									"raw": "{{base_url}}/api/super-admin/counts?hospitalId={{test_hospital_id}}",
+									"host": [
+										"{{base_url}}"
+									],
+									"path": [
+										"api",
+										"super-admin",
+										"counts"
+									],
+									"query": [
+										{
+											"key": "hospitalId",
+											"value": "{{test_hospital_id}}"
+										}
+									]
+								}
+							},
+							"response": []
+						}
+					]
+				},
+				{
+					"name": "👨‍⚕️ Compounder Management",
+					"item": [
+						{
+							"name": "Get All Compounders",
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"exec": [
+											"pm.test('Compounders retrieved successfully', function () {",
+											"    pm.response.to.have.status(200);",
+											"});",
+											"",
+											"pm.test('Response is array', function () {",
+											"    const compounders = pm.response.json();",
+											"    pm.expect(compounders).to.be.an('array');",
+											"});",
+											"",
+											"console.log('✅ Found ' + pm.response.json().length + ' compounders');"
+										],
+										"type": "text/javascript"
+									}
+								}
+							],
+							"request": {
+								"method": "GET",
+								"header": [
+									{
+										"key": "Authorization",
+										"value": "Bearer {{super_admin_token}}"
+									}
+								],
+								"url": {
+									"raw": "{{base_url}}/api/super-admin/compounders",
+									"host": [
+										"{{base_url}}"
+									],
+									"path": [
+										"api",
+										"super-admin",
+										"compounders"
+									]
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "Create Compounder",
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"exec": [
+											"pm.test('Compounder created successfully', function () {",
+											"    pm.response.to.have.status(201);",
+											"});",
+											"",
+											"if (pm.response.code === 201) {",
+											"    const response = pm.response.json();",
+											"    pm.environment.set('created_compounder_id', response.id);",
+											"    console.log('✅ Compounder created: ' + response.fullname);",
+											"}"
+										],
+										"type": "text/javascript"
+									}
+								}
+							],
+							"request": {
+								"method": "POST",
+								"header": [
+									{
+										"key": "Content-Type",
+										"value": "application/json"
+									},
+									{
+										"key": "Authorization",
+										"value": "Bearer {{super_admin_token}}"
+									}
+								],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n  \"hospitalId\": {{test_hospital_id}},\n  \"fullname\": \"Dr. Test Compounder {{timestamp}}\",\n  \"qualification\": \"PharmD, Clinical Pharmacy\",\n  \"experience\": \"5 years hospital pharmacy\",\n  \"accountId\": {{test_account_id}}\n}"
+								},
+								"url": {
+									"raw": "{{base_url}}/api/super-admin/compounders",
+									"host": [
+										"{{base_url}}"
+									],
+									"path": [
+										"api",
+										"super-admin",
+										"compounders"
+									]
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "Search Compounders",
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"exec": [
+											"pm.test('Search completed successfully', function () {",
+											"    pm.response.to.have.status(200);",
+											"});",
+											"",
+											"pm.test('Results are array', function () {",
+											"    const results = pm.response.json();",
+											"    pm.expect(results).to.be.an('array');",
+											"});"
+										],
+										"type": "text/javascript"
+									}
+								}
+							],
+							"request": {
+								"method": "GET",
+								"header": [
+									{
+										"key": "Authorization",
+										"value": "Bearer {{super_admin_token}}"
+									}
+								],
+								"url": {
+									"raw": "{{base_url}}/api/super-admin/compounders/search?keyword=pharmacy",
+									"host": [
+										"{{base_url}}"
+									],
+									"path": [
+										"api",
+										"super-admin",
+										"compounders",
+										"search"
+									],
+									"query": [
+										{
+											"key": "keyword",
+											"value": "pharmacy"
+										}
+									]
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "Update Compounder",
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"exec": [
+											"pm.test('Compounder updated successfully', function () {",
+											"    pm.response.to.have.status(200);",
+											"});"
+										],
+										"type": "text/javascript"
+									}
+								}
+							],
+							"request": {
+								"method": "PUT",
+								"header": [
+									{
+										"key": "Content-Type",
+										"value": "application/json"
+									},
+									{
+										"key": "Authorization",
+										"value": "Bearer {{super_admin_token}}"
+									}
+								],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n  \"experience\": \"Updated: 7 years in clinical pharmacy and medication management\"\n}"
+								},
+								"url": {
+									"raw": "{{base_url}}/api/super-admin/compounders/{{created_compounder_id}}",
+									"host": [
+										"{{base_url}}"
+									],
+									"path": [
+										"api",
+										"super-admin",
+										"compounders",
+										"{{created_compounder_id}}"
+									]
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "Delete Compounder",
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"exec": [
+											"pm.test('Compounder deleted successfully', function () {",
+											"    pm.response.to.have.status(200);",
+											"});"
+										],
+										"type": "text/javascript"
+									}
+								}
+							],
+							"request": {
+								"method": "DELETE",
+								"header": [
+									{
+										"key": "Authorization",
+										"value": "Bearer {{super_admin_token}}"
+									}
+								],
+								"url": {
+									"raw": "{{base_url}}/api/super-admin/compounders/{{created_compounder_id}}",
+									"host": [
+										"{{base_url}}"
+									],
+									"path": [
+										"api",
+										"super-admin",
+										"compounders",
+										"{{created_compounder_id}}"
+									]
+								}
+							},
+							"response": []
+						}
+					]
+				},
+				{
+					"name": "👤 Patient Management",
+					"item": [
+						{
+							"name": "Get All Patients",
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"exec": [
+											"pm.test('Patients retrieved successfully', function () {",
+											"    pm.response.to.have.status(200);",
+											"});",
+											"",
+											"pm.test('Response is array', function () {",
+											"    const patients = pm.response.json();",
+											"    pm.expect(patients).to.be.an('array');",
+											"});",
+											"",
+											"console.log('✅ Found ' + pm.response.json().length + ' patients');"
+										],
+										"type": "text/javascript"
+									}
+								}
+							],
+							"request": {
+								"method": "GET",
+								"header": [
+									{
+										"key": "Authorization",
+										"value": "Bearer {{super_admin_token}}"
+									}
+								],
+								"url": {
+									"raw": "{{base_url}}/api/super-admin/patients",
+									"host": [
+										"{{base_url}}"
+									],
+									"path": [
+										"api",
+										"super-admin",
+										"patients"
+									]
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "Create Patient",
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"exec": [
+											"pm.test('Patient created successfully', function () {",
+											"    pm.response.to.have.status(201);",
+											"});",
+											"",
+											"if (pm.response.code === 201) {",
+											"    const response = pm.response.json();",
+											"    pm.environment.set('created_patient_id', response.id);",
+											"    console.log('✅ Patient created: ' + response.fullname);",
+											"}"
+										],
+										"type": "text/javascript"
+									}
+								}
+							],
+							"request": {
+								"method": "POST",
+								"header": [
+									{
+										"key": "Content-Type",
+										"value": "application/json"
+									},
+									{
+										"key": "Authorization",
+										"value": "Bearer {{super_admin_token}}"
+									}
+								],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n  \"hospitalId\": {{test_hospital_id}},\n  \"fullname\": \"Test Patient {{timestamp}}\",\n  \"dateOfBirth\": \"1985-06-15\",\n  \"gender\": \"MALE\",\n  \"address\": \"123 Test Street, Test City\",\n  \"emergencyContact\": \"9876543210\",\n  \"medicalHistory\": \"No significant medical history\",\n  \"accountId\": {{test_account_id}}\n}"
+								},
+								"url": {
+									"raw": "{{base_url}}/api/super-admin/patients",
+									"host": [
+										"{{base_url}}"
+									],
+									"path": [
+										"api",
+										"super-admin",
+										"patients"
+									]
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "Search Patients",
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"exec": [
+											"pm.test('Patient search successful', function () {",
+											"    pm.response.to.have.status(200);",
+											"});",
+											"",
+											"pm.test('Results are array', function () {",
+											"    const results = pm.response.json();",
+											"    pm.expect(results).to.be.an('array');",
+											"});"
+										],
+										"type": "text/javascript"
+									}
+								}
+							],
+							"request": {
+								"method": "GET",
+								"header": [
+									{
+										"key": "Authorization",
+										"value": "Bearer {{super_admin_token}}"
+									}
+								],
+								"url": {
+									"raw": "{{base_url}}/api/super-admin/patients/search?keyword=test",
+									"host": [
+										"{{base_url}}"
+									],
+									"path": [
+										"api",
+										"super-admin",
+										"patients",
+										"search"
+									],
+									"query": [
+										{
+											"key": "keyword",
+											"value": "test"
+										}
+									]
+								}
+							},
+							"response": []
+						}
+					]
+				},
+				{
+					"name": "🏥 Hospital Information",
+					"item": [
+						{
+							"name": "Get Hospital Info",
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"exec": [
+											"pm.test('Hospital info retrieved', function () {",
+											"    pm.response.to.have.status(200);",
+											"});",
+											"",
+											"pm.test('Hospital has required fields', function () {",
+											"    const hospital = pm.response.json();",
+											"    pm.expect(hospital).to.have.property('id');",
+											"    pm.expect(hospital).to.have.property('name');",
+											"});"
+										],
+										"type": "text/javascript"
+									}
+								}
+							],
+							"request": {
+								"method": "GET",
+								"header": [
+									{
+										"key": "Authorization",
+										"value": "Bearer {{super_admin_token}}"
+									}
+								],
+								"url": {
+									"raw": "{{base_url}}/api/super-admin/hospital-info?hospitalId={{test_hospital_id}}",
+									"host": [
+										"{{base_url}}"
+									],
+									"path": [
+										"api",
+										"super-admin",
+										"hospital-info"
+									],
+									"query": [
+										{
+											"key": "hospitalId",
+											"value": "{{test_hospital_id}}"
+										}
+									]
+								}
+							},
+							"response": []
+						}
+					]
+				}
+			]
+		},
+		{
+			"name": "👥 Account Management",
+			"item": [
+				{
+					"name": "Get All Accounts",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Accounts retrieved successfully', function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"pm.test('Response is array', function () {",
+									"    const accounts = pm.response.json();",
+									"    pm.expect(accounts).to.be.an('array');",
+									"});",
+									"",
+									"pm.test('Response time is acceptable', function () {",
+									"    pm.expect(pm.response.responseTime).to.be.below(2000);",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{developer_token}}"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/api/accounts",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"accounts"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Get Account by ID",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Account retrieved successfully', function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"pm.test('Account has required fields', function () {",
+									"    const account = pm.response.json();",
+									"    pm.expect(account).to.have.property('id');",
+									"    pm.expect(account).to.have.property('username');",
+									"    pm.expect(account).to.have.property('email');",
+									"    pm.expect(account).to.have.property('role');",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{developer_token}}"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/api/accounts/{{current_user_id}}",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"accounts",
+								"{{current_user_id}}"
+							]
+						}
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "🏥 Hospital Management",
+			"item": [
+				{
+					"name": "Get All Hospitals",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Hospitals retrieved successfully', function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"pm.test('Response is array', function () {",
+									"    const hospitals = pm.response.json();",
+									"    pm.expect(hospitals).to.be.an('array');",
+									"    ",
+									"    // Set test hospital ID if available",
+									"    if (hospitals.length > 0) {",
+									"        pm.environment.set('test_hospital_id', hospitals[0].id);",
+									"    }",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{developer_token}}"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/api/hospitals",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"hospitals"
+							]
+						}
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "👤 Patient Management",
+			"item": [
+				{
+					"name": "Get All Patients",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Patients retrieved successfully', function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"pm.test('Response is array', function () {",
+									"    const patients = pm.response.json();",
+									"    pm.expect(patients).to.be.an('array');",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{developer_token}}"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/api/patients",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"patients"
+							]
+						}
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "🔧 Developer Tools",
+			"item": [
+				{
+					"name": "Developer Dashboard",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Dashboard retrieved successfully', function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"pm.test('Dashboard has stats', function () {",
+									"    const dashboard = pm.response.json();",
+									"    pm.expect(dashboard).to.have.property('totalAccounts');",
+									"    pm.expect(dashboard).to.have.property('totalHospitals');",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{developer_token}}"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/api/developers/dashboard",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"developers",
+								"dashboard"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Add SuperAdmin",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('SuperAdmin added successfully', function () {",
+									"    pm.response.to.have.status(201);",
+									"});",
+									"",
+									"if (pm.response.code === 201) {",
+									"    const response = pm.response.json();",
+									"    console.log('✅ SuperAdmin created: ' + response.account.username);",
+									"}"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{developer_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "POST",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{developer_token}}"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"email\": \"superadmin{{timestamp}}@eprana.com\",\n  \"phone\": \"{{$randomPhoneNumber}}\",\n  \"username\": \"sa_{{timestamp}}\",\n  \"password\": \"superadmin123\",\n  \"role\": \"SUPER_ADMIN\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{base_url}}/api/developers/super-admins",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"developers",
+								"super-admins"
+							]
+						}
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "🧪 Security Tests",
+			"item": [
+				{
+					"name": "Test Unauthorized Access",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Unauthorized access blocked', function () {",
+									"    pm.response.to.have.status(401);",
+									"});",
+									"",
+									"console.log('✅ Security test passed - unauthorized access blocked');"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/api/accounts",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"accounts"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Test Invalid Token",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Invalid token rejected', function () {",
+									"    pm.response.to.have.status(401);",
+									"});",
+									"",
+									"console.log('✅ Security test passed - invalid token rejected');"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer invalid_token_here"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/api/accounts",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"accounts"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Test SuperAdmin Security",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('SuperAdmin endpoint security check', function () {",
+									"    if (pm.response.code === 401) {",
+									"        console.log('✅ Security: Authentication required');",
+									"    } else if (pm.response.code === 403) {",
+									"        console.log('✅ Security: Authorization required (wrong role)');",
+									"    } else {",
+									"        console.log('⚠️  Unexpected response: ' + pm.response.code);",
+									"    }",
+									"    ",
+									"    pm.expect([401, 403]).to.include(pm.response.code);",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/api/super-admin/analytics",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"super-admin",
+								"analytics"
+							]
+						}
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "🌐 Public Endpoints",
+			"item": [
+				{
+					"name": "Health Check",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Health check successful', function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"pm.test('Response time is fast', function () {",
+									"    pm.expect(pm.response.responseTime).to.be.below(1000);",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/api/quotas/status",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"quotas",
+								"status"
+							]
+						}
+					},
+					"response": []
+				}
+			]
+		}
+	],
+	"variable": [
+		{
+			"key": "timestamp",
+			"value": "{{$timestamp}}"
+		}
+	]
+}
